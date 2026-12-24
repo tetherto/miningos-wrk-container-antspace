@@ -9,6 +9,10 @@ module.exports = function (ctx) {
     'supply_liquid_temp_too_high',
     'supply_liquid_temp_high',
     'pump_alarm',
+    // Despite the name, this is the primary circulating pump's fault bit, not its run
+    // feedback: the worker maps it to `circulating_pump_fault` (see errorMap in
+    // workers/lib/container/immersion.js). `one_pump` is the run feedback.
+    'primary_circulating_pump',
     'dry_cooler_power_fre_fault',
     'dry_cooler_fre_conv',
     'second_pump1_fault',
@@ -53,7 +57,6 @@ module.exports = function (ctx) {
     valve1_close: false,
     valve2_open: false,
     valve2_close: false,
-    primary_circulating_pump: false,
     second_return_temp1: 0,
     second_supply_temp1: 0,
     second_return_temp2: 0,
