@@ -257,3 +257,23 @@ test('ImmersionContainer - error log handling', (t) => {
 
   t.end()
 })
+
+// A fault bit the mock cannot set is a fault nobody can reproduce locally: the mock's
+// `faultFieldNames` has to cover every key the worker's errorMap reads. Asserted against
+// the errorMap itself - via a payload where every bit is set - so a key added to the map
+// later fails here until the mock can produce it too.
+test('ImmersionContainer - the errored mock raises every mapped fault', (t) => {
+  const everyBitSet = new Proxy({}, { get: () => true })
+  const mappable = createBasicContainer()._prepErrors(everyBitSet).errors.map(e => e.name)
+
+  const errored = require('../../mock/initial_states/immersion')({ error: true }).state
+  const raised = new Set(createBasicContainer()._prepErrors(errored).errors.map(e => e.name))
+
+  const unreachable = [...new Set(mappable)].filter(name => !raised.has(name))
+  t.alike(unreachable, [], 'every fault in the errorMap is reachable from the errored mock')
+
+  const healthy = require('../../mock/initial_states/immersion')({ error: false }).state
+  t.absent(createBasicContainer()._prepErrors(healthy).isErrored, 'the healthy mock is fault-free')
+
+  t.end()
+})
